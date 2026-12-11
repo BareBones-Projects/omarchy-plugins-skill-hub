@@ -1,3 +1,7 @@
+# BareBones Projects | CULTURE BY CONCEPT
+# Designed by: Justin Levesque-Welsch
+# SPDX-FileCopyrightText: 2026 BareBones Projects
+# SPDX-License-Identifier: MIT
 import json, os, subprocess, tempfile, unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]

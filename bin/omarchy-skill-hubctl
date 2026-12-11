@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# BareBones Projects | CULTURE BY CONCEPT
+# Designed by: Justin Levesque-Welsch
+# SPDX-FileCopyrightText: 2026 BareBones Projects
+# SPDX-License-Identifier: MIT
 # Native Quattro bridge, run Python from the user-owned installed runtime.
 set -euo pipefail
 DEST="${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-skill-hub/runtime"

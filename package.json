@@ -1,0 +1,8 @@
+{
+  "name": "omarchy-skill-hub-dev",
+  "private": true,
+  "scripts": {
+    "test": "python -m unittest discover -s tests -v",
+    "lint": "python scripts/check-repo.py"
+  }
+}
