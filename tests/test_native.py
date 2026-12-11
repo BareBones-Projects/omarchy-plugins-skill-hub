@@ -1,7 +1,3 @@
-# BareBones Projects | CULTURE BY CONCEPT
-# Designed by: Justin Levesque-Welsch
-# SPDX-FileCopyrightText: 2026 BareBones Projects
-# SPDX-License-Identifier: MIT
 """Native popup backend regression tests."""
 import json, os, subprocess, sys, tempfile, unittest
 from pathlib import Path

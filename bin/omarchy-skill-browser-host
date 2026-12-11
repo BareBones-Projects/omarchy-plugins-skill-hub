@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+DEST="${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-skill-hub/runtime"
+cd "$DEST"
+exec /usr/bin/python -m app.browser_host

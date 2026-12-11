@@ -1,13 +1,18 @@
 {
   "manifest_version": 3,
   "name": "Omarchy Skill Hub Selection",
-  "version": "0.1.0",
-  "description": "Send selected webpage text to the local Skill Hub editor for review.",
+  "version": "0.5.0",
+  "description": "Explicitly capture webpage or selected text as a local skill draft. Nothing auto-installs.",
   "permissions": [
     "contextMenus",
-    "tabs"
+    "activeTab",
+    "scripting",
+    "nativeMessaging"
   ],
   "background": {
     "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Capture page to Skill Hub"
   }
 }

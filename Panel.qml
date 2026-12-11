@@ -1,7 +1,3 @@
-// BareBones Projects | CULTURE BY CONCEPT
-// Designed by: Justin Levesque-Welsch
-// SPDX-FileCopyrightText: 2026 BareBones Projects
-// SPDX-License-Identifier: MIT
 // BareBones Projects, Designed by: Justin Levesque-Welsch
 // Native, theme-aware Quickshell popup. Uses bounded local CLI processes.
 import QtQuick
@@ -20,6 +16,10 @@ Panel {
     property string section: "skills"
     property var skills: []
     property var servers: []
+    property var drafts: []
+    property var folderPaths: ({})
+    property var agentFolders: ({})
+    property string editingSkillId: ""
     property var agents: ["All", "Codex", "Claude Code", "OpenCode", "Gemini CLI"]
     property string provider: "ollama"
     property string model: "llama3.2"
@@ -52,11 +52,28 @@ Panel {
     function refresh() { request(["skills"]) }
     function handleResult(code) {
         busy = false
-        if (code !== 0) { feedback = "Command failed. Check ~/.config/omarchy-skill-hub/ and journal logs."; return }
+        if (code !== 0) { feedback = (errors.text || "Command failed; run omarchy-skill-hubctl paths").slice(0, 350); return }
         var data
         try { data = JSON.parse(collector.text || "{}") }
         catch (error) { feedback = "Invalid backend response"; return }
         if (data.skills) skills = data.skills
+        if (data.drafts) drafts = data.drafts
+        if (data.paths) folderPaths = data.paths
+        if (data.agents && lastAction === "paths") agentFolders = data.agents
+        if (data.skill) {
+            editingSkillId = data.skill.id
+            skillTitle.text = data.skill.title
+            skillContent.text = data.skill.content
+        }
+        if (data.draft) {
+            editingSkillId = ""
+            skillTitle.text = data.draft.title.slice(0, 64)
+            skillContent.text = "# Source: " + data.draft.url + "\n\n" + data.draft.body
+        }
+        if (data.markdown !== undefined) {
+            editingSkillId = ""
+            skillContent.text = String(data.markdown)
+        }
         if (data.servers) servers = data.servers
         if (data.agents) agents = ["All"].concat(data.agents)
         if (data.provider) provider = data.provider
@@ -65,14 +82,19 @@ Panel {
         if (data.reply !== undefined) chatReply = String(data.reply).slice(0, 8000)
         if (data.error) feedback = data.error
         else feedback = "Ready"
-        if (lastAction === "mcp-add") Qt.callLater(function() { root.request(["mcp"]) })
+        if (lastAction === "create" || lastAction === "skill-save") {
+            Qt.callLater(function() { root.request(["skills"]) })
+        } else if (lastAction === "folders-repair") {
+            Qt.callLater(function() { root.request(["paths"]) })
+        } else if (lastAction === "mcp-add") Qt.callLater(function() { root.request(["mcp"]) })
         else if (lastAction === "provider-set" || lastAction === "config-set") Qt.callLater(function() { root.request(["status"]) })
         else if (section === "skills" && !data.skills && !data.agents && !data.config) Qt.callLater(refresh)
     }
     onSectionChanged: {
         if (!opened) return
-        if (section === "skills") request(["skills"])
+        if (section === "skills") request(["drafts"])
         else if (section === "mcp") request(["mcp"])
+        else if (section === "config") request(["paths"])
         else request(["status"])
     }
     Process {
@@ -80,6 +102,7 @@ Panel {
         stdinEnabled: true
         onStarted: cli.write(root.pendingPayload + "\n")
         stdout: StdioCollector { id: collector; waitForEnd: true }
+        stderr: StdioCollector { id: errors; waitForEnd: true }
         onExited: function(code) { root.handleResult(code) }
     }
     KeyboardPanel {
@@ -89,9 +112,9 @@ Panel {
         bar: root.bar
         open: root.opened
         focusTarget: popup.loadedContent
-        contentWidth: popup.fittedContentWidth(Commons.Style.space(365))
+        contentWidth: popup.fittedContentWidth(Commons.Style.space(390))
         contentHeight: popup.fittedContentHeight(popup.loadedContent ? popup.loadedContent.contentHeightHint : Commons.Style.space(340))
-        PanelKeyCatcher {
+        content: PanelKeyCatcher {
             id: catcher
             property alias contentHeightHint: content.implicitHeight
             anchors.fill: parent
@@ -110,13 +133,15 @@ Panel {
                     font.pixelSize: 14
                 }
                 Row {
+                    id: tabs
+                    width: parent.width
                     spacing: 5
                     Repeater {
                         model: ["skills", "mcp", "ai", "config"]
                         delegate: Rectangle {
                             required property string modelData
-                            width: 77
-                            height: 28
+                            width: (tabs.width - 3 * tabs.spacing) / 4
+                            height: 32
                             color: root.section === modelData ? root.ink : "transparent"
                             border.color: root.ink
                             border.width: 1
@@ -151,7 +176,7 @@ Panel {
                             Row {
                                 spacing: 8
                                 Rectangle {
-                                    width: 254; height: 30; color: "transparent"; border.color: root.ink
+                                    width: Math.max(140, workspace.width - 110); height: 30; color: "transparent"; border.color: root.ink
                                     TextInput { id: searchBox; anchors.fill: parent; anchors.margins: 7; color: root.ink; font.pixelSize: 12; clip: true }
                                 }
                                 Button { text: "SEARCH"; onClicked: root.refresh() }
@@ -164,14 +189,14 @@ Panel {
                                     spacing: 4
                                     Row {
                                         width: parent.width; spacing: 8
-                                        Text { width: 240; text: modelData.title; color: root.ink; textFormat: Text.PlainText; elide: Text.ElideRight; font.pixelSize: 12 }
+                                        Text { width: Math.max(110, workspace.width - 75); text: modelData.title; color: root.ink; textFormat: Text.PlainText; elide: Text.ElideRight; font.pixelSize: 12 }
                                         Button { text: modelData.enabled ? "●" : "○"; onClicked: root.request(["toggle", modelData.id, modelData.enabled ? "false" : "true"]) }
                                     }
                                     Row {
-                                        spacing: 6
+                                        width: parent.width; spacing: 6
                                         Text { text: "Agent"; color: root.ink; font.pixelSize: 11 }
                                         ComboBox {
-                                            width: 190; model: root.agents
+                                            width: Math.max(150, workspace.width - 75); model: root.agents
                                             currentIndex: Math.max(0, root.agents.indexOf(modelData.agents[0] || "All"))
                                             onActivated: function(index) { root.request(["assign", modelData.id, root.agents[index]]) }
                                         }
@@ -179,13 +204,30 @@ Panel {
                                     Rectangle { width: workspace.width; height: 1; color: root.ink; opacity: 0.35 }
                                 }
                             }
-                            Text { text: "NEW SKILL"; color: root.ink; font.bold: true; font.pixelSize: 12 }
+                            Text { text: "OPEN EXISTING SKILL"; color: root.ink; font.pixelSize: 11 }
+                            ComboBox { id: skillSelector; width: parent.width; model: root.skills.map(function(s) { return s.title })
+                                onActivated: function(index) { if (root.skills[index]) root.request(["skill-get", root.skills[index].id]) }
+                            }
+                            Text { text: "MARKDOWN / SKILL.md EDITOR"; color: root.ink; font.bold: true; font.pixelSize: 12 }
                             TextField { id: skillTitle; width: parent.width; placeholderText: "Skill name"; maximumLength: 64 }
-                            TextArea { id: skillContent; width: parent.width; height: 74; placeholderText: "Skill instructions (plain text)"; wrapMode: TextEdit.Wrap; textFormat: TextEdit.PlainText }
+                            TextArea { id: skillContent; width: parent.width; height: 175; placeholderText: "Paste or edit SKILL.md Markdown. Review captured pages before saving."; wrapMode: TextEdit.Wrap; textFormat: TextEdit.PlainText }
                             Row {
                                 spacing: 8
-                                Button { text: "CREATE"; enabled: skillTitle.text.length > 0 && skillContent.text.length > 0; onClicked: root.request(["create", skillTitle.text, skillContent.text, "All"]) }
+                                Button { text: root.editingSkillId ? "SAVE MARKDOWN" : "CREATE SKILL"; enabled: skillTitle.text.length > 0 && skillContent.text.length > 0 && !root.busy; onClicked: root.editingSkillId ? root.request(["skill-save", root.editingSkillId, skillContent.text]) : root.request(["create", skillTitle.text, skillContent.text, "All"]) }
+                                Button { text: "NEW"; onClicked: { root.editingSkillId = ""; skillTitle.text = ""; skillContent.text = "" } }
                                 Button { text: "SYNC TO AGENTS"; onClicked: root.request(["sync", "--confirm"]) }
+                            }
+                        }
+                        Column {
+                            width: parent.width; spacing: 7; visible: root.section === "skills"
+                            Rectangle { width: parent.width; height: 1; color: root.ink; opacity: 0.5 }
+                            Text { text: "CAPTURED PAGES / BROWSER"; color: root.ink; font.bold: true; font.pixelSize: 12 }
+                            Text { width: parent.width; text: "Capture from the Chromium extension. Nothing installs until you review and create/sync."; wrapMode: Text.WordWrap; color: root.ink; font.pixelSize: 11 }
+                            Button { text: "REFRESH CAPTURES"; onClicked: root.request(["drafts"]) }
+                            ComboBox { id: draftSelector; width: parent.width; model: root.drafts.map(function(d) { return d.title }) }
+                            Row { width: parent.width; spacing: 8
+                                Button { text: "LOAD AS .MD"; enabled: root.drafts.length > 0; onClicked: root.request(["draft-get", root.drafts[draftSelector.currentIndex].id]) }
+                                Button { text: "AI DRAFT"; enabled: root.drafts.length > 0; onClicked: root.request(["draft-generate", root.drafts[draftSelector.currentIndex].id]) }
                             }
                         }
                         // MCP catalog: configuration only. No arbitrary process execution from the UI.
@@ -217,12 +259,22 @@ Panel {
                         Column {
                             width: parent.width; spacing: 8; visible: root.section === "config"
                             Text { text: "SYSTEM CONFIG"; color: root.ink; font.bold: true; font.pixelSize: 12 }
-                            Text { text: "Theme is inherited from Omarchy's active color palette."; color: root.ink; wrapMode: Text.WordWrap; font.pixelSize: 11 }
+                            Text { width: parent.width; text: "Theme is inherited from Omarchy's active color palette."; color: root.ink; wrapMode: Text.WordWrap; font.pixelSize: 11 }
                             Text { text: "Theme: AUTO (Omarchy palette)"; color: root.ink; font.pixelSize: 11 }
-                            ComboBox { id: providerPicker; model: ["ollama", "openai", "anthropic"]; currentIndex: Math.max(0, model.indexOf(root.provider)) }
+                            ComboBox { id: providerPicker; width: parent.width; model: ["ollama", "openai", "anthropic"]; currentIndex: Math.max(0, model.indexOf(root.provider)) }
                             TextField { id: modelName; width: parent.width; text: root.model; placeholderText: "Model name" }
                             Button { text: "SAVE DEFAULT AI"; onClicked: root.request(["provider-set", providerPicker.currentText, modelName.text]) }
-                            Text { text: "Settings: ~/.config/omarchy-skill-hub/config.json\nMCP: ~/.config/omarchy-skill-hub/mcp.json\nAPI keys: provider.env (mode 600)"; color: root.ink; font.pixelSize: 10 }
+                            Rectangle { width: parent.width; height: 1; color: root.ink; opacity: 0.5 }
+                            Text { text: "FOLDER STATUS"; color: root.ink; font.bold: true; font.pixelSize: 12 }
+                            Repeater { model: ["config", "data"]
+                                delegate: Text { required property string modelData; width: workspace.width
+                                    text: modelData.toUpperCase() + ": " + (root.folderPaths[modelData] ? (root.folderPaths[modelData].writable ? "OK" : "MISSING / READ ONLY") + " | " + root.folderPaths[modelData].path : "NOT CHECKED")
+                                    color: root.ink; textFormat: Text.PlainText; wrapMode: Text.WrapAnywhere; font.pixelSize: 10 }
+                            }
+                            Button { text: "SCAN FOLDERS"; onClicked: root.request(["paths"]) }
+                            Button { text: "REPAIR APP FOLDERS"; onClicked: root.request(["folders-repair"]) }
+                            Text { width: parent.width; text: "Repair creates only Skill Hub folders. Agent folders are never modified by repair."; color: root.ink; font.pixelSize: 10; wrapMode: Text.WordWrap }
+                            Text { width: parent.width; text: "Settings: ~/.config/omarchy-skill-hub/config.json\nMCP: ~/.config/omarchy-skill-hub/mcp.json\nAPI keys: provider.env (mode 600)"; color: root.ink; font.pixelSize: 10; wrapMode: Text.WrapAnywhere }
                         }
                     }
                 }
