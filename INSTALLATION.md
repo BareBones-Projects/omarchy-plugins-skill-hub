@@ -1,8 +1,14 @@
+<!--
+BareBones Projects | CULTURE BY CONCEPT
+Designed by: Justin Levesque-Welsch
+SPDX-FileCopyrightText: 2026 BareBones Projects
+SPDX-License-Identifier: MIT
+-->
 # Installation and recovery — Omarchy Skill Hub v0.4.0
 
-Requirement: **Omarchy Quattro (4.5/4.6+)**, omarchy-shell, Python 3, and a user session. No root privileges required. This is a native bar widget and popup, not a browser.
+Requirement: **Omarchy with the Quattro plugin API**, omarchy-shell, Python 3.10+, and a user session. No root privileges required. This is a native bar widget and popup, not a browser.
 
-## Install from GitHub (after merging the v0.4.0 release PR)
+## Install from GitHub
 
 ```bash
 omarchy plugin add https://github.com/BareBones-Projects/omarchy-plugins-skill-hub.git --enable

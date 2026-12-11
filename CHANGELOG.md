@@ -1,4 +1,16 @@
+<!--
+BareBones Projects | CULTURE BY CONCEPT
+Designed by: Justin Levesque-Welsch
+SPDX-FileCopyrightText: 2026 BareBones Projects
+SPDX-License-Identifier: MIT
+-->
 # Changelog
+
+## Unreleased
+- Expand developer onboarding, CLI usage, storage, troubleshooting, and contribution documentation.
+- Add consistent BareBones file attribution, including schema-safe JSON sidecars.
+- Add dependency-free repository checks and npm command aliases.
+- Make release builds independent of the caller directory and exclude their output.
 
 ## v0.4.0 (2026-12-10)
 - Retire the legacy v0.2 systemd service during upgrades.

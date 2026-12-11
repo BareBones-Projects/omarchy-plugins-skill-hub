@@ -1,3 +1,7 @@
+# BareBones Projects | CULTURE BY CONCEPT
+# Designed by: Justin Levesque-Welsch
+# SPDX-FileCopyrightText: 2026 BareBones Projects
+# SPDX-License-Identifier: MIT
 """Omarchy Skill Hub core. BareBones Projects, Designed by: Justin Levesque-Welsch."""
 import json, os, re, shutil, sqlite3, uuid
 from pathlib import Path

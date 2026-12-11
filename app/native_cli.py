@@ -1,3 +1,7 @@
+# BareBones Projects | CULTURE BY CONCEPT
+# Designed by: Justin Levesque-Welsch
+# SPDX-FileCopyrightText: 2026 BareBones Projects
+# SPDX-License-Identifier: MIT
 """Native Omarchy panel bridge. No shell commands, no remote listener."""
 import json, os, re, sys
 from pathlib import Path
