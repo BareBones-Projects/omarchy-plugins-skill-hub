@@ -7,6 +7,14 @@ HOME_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
 HOME_DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
 DEST="$HOME_DATA/omarchy-skill-hub/runtime"
 BIN_DIR="$HOME/.local/bin"
+# Retire legacy v0.2 background service. Native v0.4 is on demand.
+if command -v systemctl >/dev/null 2>&1; then
+  systemctl --user disable --now omarchy-skill-hub.service >/dev/null 2>&1 || true
+fi
+rm -f "$HOME_CONFIG/systemd/user/omarchy-skill-hub.service"
+if command -v systemctl >/dev/null 2>&1; then
+  systemctl --user daemon-reload >/dev/null 2>&1 || true
+fi
 mkdir -p "$DEST" "$HOME_DATA/applications" "$BIN_DIR" "$HOME_CONFIG/omarchy-skill-hub"
 # Copy only our runtime assets; preserve the existing DB and config.
 cp -R "$SRC/app" "$DEST/"

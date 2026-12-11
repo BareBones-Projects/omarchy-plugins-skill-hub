@@ -1,66 +1,41 @@
-# // OMARCHY SKILL HUB v0.3.1
+# // OMARCHY SKILL HUB
 
-**BareBones Projects • Designed by Justin Levesque-Welsch**
+**BAREBONES PROJECTS®**  
+`CULTURE BY CONCEPT`
 
-Native popup for **Omarchy Quattro** (Quickshell) with Skills, MCP, System AI, and Configuration. Clicking `[ SKILLS ]` in the Omarchy bar opens a `KeyboardPanel` anchored beneath the bar. **No browser launch or localhost web service is needed.** The App Menu includes the matching monochrome SVG icon and desktop entry.
+Native Omarchy Quattro dropdown panel for **Skills / MCP / System AI / Config**. Monochrome styling with Omarchy palette tokens. Includes deterministic ZIP build, SHA-256 checksum, GitHub Actions validation, and XDG user installer.
 
-## Install from the review branch
-
-Until PR #2 is merged, install using the `release/quattro-skill-hub-v0.2.0` branch only after it has been updated with this version. Alternatively, download the v0.3.1 ZIP, unpack it, and invoke the local installer below.
+## Install
 
 ```bash
 omarchy plugin add https://github.com/BareBones-Projects/omarchy-plugins-skill-hub.git --enable
 bash ~/.config/omarchy/plugins/barebones.skill-hub/bin/install.sh
-omarchy plugin validate ~/.config/omarchy/plugins/barebones.skill-hub
-omarchy-shell shell summon barebones.skill-hub '{}'
+omarchy-shell shell rescanPlugins
 ```
 
-Omarchy plugins **do not execute installers automatically**. The separate `install.sh` copies the local Python backend and the `.desktop` entry into user-owned paths. The plugin alone provides the bar UI; the backend adds CLI operations. No root access, browser, embedded web server, global AI config overwrite, or standalone Quickshell process is used.
+[Detailed installation and recovery](INSTALLATION.md). Omarchy **does not execute backend install hooks** when adding a marketplace plugin. The second step is required for native Python operations and application-menu entry. No browser page is launched.
 
-## Native popup tabs
+## Features
 
-- **SKILLS:** Search/filter, create skill, toggle active state, assign to Codex/Claude Code/OpenCode/Gemini CLI or All, and explicitly sync to agent folders. Unmanaged SKILL.md files are never overwritten.
-- **MCP:** Display manually configured MCP servers and add stdio or HTTPS MCP server definitions to the Skill Hub catalog. **Saving a catalog entry does not start a server or register it with an agent.** MCP activation in each agent is a separate step.
-- **AI:** Chat with the configured Ollama, OpenAI or Anthropic model. Cloud providers send text to their selected APIs. API credentials aren't shown in the UI.
-- **CONFIG:** Auto-adapt to Omarchy's active `Commons.Color` theme, and configure the default AI provider and model. Only Omarchy theme colors are rendered, avoiding global shell theme modifications.
+- **Skills:** Create, search, enable/disable, assign to Codex, Claude Code, OpenCode or Gemini CLI, and explicitly sync. Unmanaged agent skills aren't overwritten.
+- **MCP:** Local catalog of MCP definitions, not automatic registration or execution in agents.
+- **System AI:** Chat through Ollama, OpenAI, or Anthropic with credentials supplied locally.
+- **Config:** User-owned files under `~/.config/omarchy-skill-hub` and `~/.local/share/omarchy-skill-hub`.
+- **Launcher:** Application-menu icon and [ SKILLS ] bar widget open the native Quickshell popup.
+- **Theme:** Follows the active Omarchy palette.
 
-## File layout
-
-| Path | Purpose |
-| --- | --- |
-| `~/.config/omarchy/plugins/barebones.skill-hub/` | Native Quattro plugin (managed by `omarchy plugin`) |
-| `~/.local/share/omarchy-skill-hub/runtime/app/` | Installed local Python logic |
-| `~/.local/bin/omarchy-skill-hub` | App Menu command to summon Quickshell panel |
-| `~/.local/bin/omarchy-skill-hubctl` | Local CLI bridge for panel actions |
-| `~/.local/share/applications/omarchy-skill-hub.desktop` | Omarchy apps launcher |
-| `~/.local/share/icons/hicolor/scalable/apps/omarchy-skill-hub.svg` | Black/white launcher icon |
-| `~/.config/omarchy-skill-hub/config.json` | Local theme/provider preference |
-| `~/.config/omarchy-skill-hub/mcp.json` | Skill Hub MCP catalog (mode 0600) |
-| `~/.config/omarchy-skill-hub/provider.env` | API keys; **chmod 600** |
-| `~/.local/share/omarchy-skill-hub/skills.sqlite3` | User skills and assignments |
-
-For provider API keys, create the file manually:
+## Build & diagnose
 
 ```bash
-mkdir -p ~/.config/omarchy-skill-hub
-chmod 700 ~/.config/omarchy-skill-hub
-printf 'OPENAI_API_KEY=your-api-key\n' > ~/.config/omarchy-skill-hub/provider.env
-chmod 600 ~/.config/omarchy-skill-hub/provider.env
+bash scripts/build-release.sh
+bash bin/doctor.sh
 ```
 
-Do not commit credentials. Local Ollama requires a running Ollama service and a pulled model.
+Native shell checks must run on Omarchy: `omarchy plugin validate`, `qmllint`, and live click/Escape tests. GitHub Actions does not include Wayland.
 
-## Testing
+## Provider configuration
 
-```bash
-python -m unittest discover -s tests -v
-bash -n bin/*.sh bin/omarchy-skill-hub bin/omarchy-skill-hubctl
-python -m compileall -q app
-omarchy plugin validate ~/.config/omarchy/plugins/barebones.skill-hub
-qmllint -I "$OMARCHY_PATH/shell" BarWidget.qml Panel.qml
-```
-
-The first three commands can run in ordinary Linux CI. The last two require **Omarchy Quattro** and its imports. Test opening and closing via bar clicks, Escape, `omarchy-shell shell summon`, and app-menu launcher before publication.
+Place `OPENAI_API_KEY=...` or `ANTHROPIC_API_KEY=...` into `~/.config/omarchy-skill-hub/provider.env`, then `chmod 600` the file. Never commit credentials. Ollama requires a local server and model; external providers receive chat text.
 
 ## Uninstall
 
@@ -69,6 +44,8 @@ bash ~/.config/omarchy/plugins/barebones.skill-hub/bin/uninstall.sh
 omarchy plugin remove barebones.skill-hub
 ```
 
-User skills, config, MCP catalog, and API secrets are intentionally retained. The legacy localhost web service is disabled and its user unit removed by the uninstaller, if present.
+The SQLite database and credentials survive uninstall.
 
-**License:** MIT.
+MIT-licensed code, subject to third-party asset rights.
+
+© 2026 BareBones Projects®. All rights reserved. Client logos, brand marks, and featured project deliverables remain the property of their respective owners.

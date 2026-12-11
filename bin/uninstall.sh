@@ -11,6 +11,9 @@ rm -f "$HOME_CONFIG/systemd/user/omarchy-skill-hub.service" \
   "$HOME/.local/bin/omarchy-skill-hub" \
   "$HOME/.local/bin/omarchy-skill-hubctl" \
   "$HOME_DATA/icons/hicolor/scalable/apps/omarchy-skill-hub.svg"
-systemctl --user daemon-reload
+rm -rf "$HOME_DATA/omarchy-skill-hub/runtime"
+if command -v systemctl >/dev/null 2>&1; then
+  systemctl --user daemon-reload >/dev/null 2>&1 || true
+fi
 printf 'Backend service and launcher removed. Data, keys and agent skills retained.\n'
 printf 'To remove the separate Omarchy widget: omarchy plugin remove barebones.skill-hub\n'

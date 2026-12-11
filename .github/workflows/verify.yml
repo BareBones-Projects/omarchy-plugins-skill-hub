@@ -1,9 +1,12 @@
-name: Verify Skill Hub
+name: Verify & Package Omarchy Skill Hub
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   tests:
     runs-on: ubuntu-latest
@@ -12,17 +15,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Python unit and isolated installation tests
-        run: python -m unittest discover -s tests -v
-      - name: Manifest and shell checks
-        run: |
-          python -m json.tool manifest.json >/dev/null
-          bash -n bin/*.sh bin/omarchy-skill-hub
-          python -m compileall -q app
-      - name: Check QML dependencies (static)
-        run: |
-          grep -q 'import QtQuick' BarWidget.qml
-          grep -q 'KeyboardPanel' Panel.qml
-          grep -q 'Commons.Color' Panel.qml
-          ! grep -q 'openUrlExternally' BarWidget.qml
-          ! grep -q 'openUrlExternally' Panel.qml
+      - name: Run tests, syntax checks, and reproducible archive build
+        run: bash scripts/build-release.sh
+      - name: Upload tested release archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: omarchy-skill-hub-release
+          path: |
+            dist/*.zip
+            dist/*.sha256
+          if-no-files-found: error
