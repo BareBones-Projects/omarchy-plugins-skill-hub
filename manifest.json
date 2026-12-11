@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "barebones.skill-hub",
   "name": "Skill Hub",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "author": "BareBones Projects / Justin Levesque-Welsch",
   "description": "Native Omarchy Quattro dropdown for local AI skills, MCP catalogs, provider chat, and per-user config.",
   "kinds": [
@@ -16,5 +16,6 @@
     "category": "Utilities",
     "defaultSection": "right",
     "allowMultiple": false
-  }
+  },
+  "license": "MIT"
 }

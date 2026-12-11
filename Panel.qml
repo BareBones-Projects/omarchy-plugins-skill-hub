@@ -87,7 +87,7 @@ Panel {
         focusTarget: popup.loadedContent
         contentWidth: popup.fittedContentWidth(Commons.Style.space(365))
         contentHeight: popup.fittedContentHeight(popup.loadedContent ? popup.loadedContent.contentHeightHint : Commons.Style.space(340))
-        content: PanelKeyCatcher {
+        PanelKeyCatcher {
             id: catcher
             property alias contentHeightHint: content.implicitHeight
             anchors.fill: parent
