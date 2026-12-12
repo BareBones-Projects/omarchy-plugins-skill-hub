@@ -1,20 +1,14 @@
-# OmaSkills Manager / production stages
+# OmaSkills Manager phases
 
-## Stage 1 — identity and migration
-- [x] Rename project, manifest IDs, release ZIP, icon, desktop launcher and CLI.
-- [x] Migrate SQLite and provider settings without overwriting new data.
-- [x] Preserve old agent skill ownership markers for continued sync.
-- [ ] GitHub repository name requires Settings → General action.
+## Phase 3 / security and skills catalog
+- [x] Original skill templates in twelve categories.
+- [x] Explicit local import, path validation, and unit tests.
+- [ ] Native desktop security review and approval of imported skills.
 
-## Stage 2 — skill portability
-- [x] Validate portable SKILL.md frontmatter/body.
-- [x] Export Markdown and assignment metadata.
-- [x] Import reviewed Markdown as a local record without sync.
-- [x] Native UI Validate and Export buttons.
-- [ ] Final real Omarchy Wayland/QML acceptance tests.
-- [ ] Real Chromium native-messaging acceptance tests.
+## Phase 4 / documentation and packaging
+- [x] Title artwork and documentation framework.
+- [x] Per-folder guides and folder-structure.txt in downloadable package.
+- [ ] Live Quickshell UI testing and Omarchy marketplace approval.
+- [ ] Automated source-to-GitHub artifact parity validation.
 
-## Next milestones
-- Native import file chooser and review preview.
-- MCP connection diagnostics and per-agent registration UI.
-- Marketplace publishing following desktop validation.
+© 2026 BareBones Projects. All rights reserved. Client logos, brand marks, and featured project deliverables remain the property of their respective owners.
