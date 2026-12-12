@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "id": "barebones.skill-hub",
-  "name": "Skill Hub",
-  "version": "0.5.0",
+  "id": "barebones.omaskills-manager",
+  "name": "OmaSkills Manager",
+  "version": "0.6.0",
   "author": "BareBones Projects / Justin Levesque-Welsch",
-  "description": "Native Omarchy Quattro dropdown for local AI skills, MCP catalogs, provider chat, and per-user config.",
+  "description": "Native Omarchy skills manager with safe migration and SKILL.md portability.",
   "kinds": [
     "bar-widget"
   ],
@@ -12,7 +12,7 @@
     "barWidget": "BarWidget.qml"
   },
   "barWidget": {
-    "displayName": "Skill Hub",
+    "displayName": "OmaSkills Manager",
     "category": "Utilities",
     "defaultSection": "right",
     "allowMultiple": false

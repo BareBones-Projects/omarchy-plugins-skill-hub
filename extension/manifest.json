@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Omarchy Skill Hub Selection",
-  "version": "0.5.0",
-  "description": "Explicitly capture webpage or selected text as a local skill draft. Nothing auto-installs.",
+  "name": "OmaSkills Manager Browser Capture",
+  "version": "0.6.0",
+  "description": "Explicit webpage capture into local skill drafts.",
   "permissions": [
     "contextMenus",
     "activeTab",

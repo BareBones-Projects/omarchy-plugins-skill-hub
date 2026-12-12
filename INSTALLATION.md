@@ -1,37 +1,42 @@
-# Installation and recovery — Omarchy Skill Hub v0.5.0
+# OmaSkills Manager: installation and migration
 
-Requirement: **Omarchy Quattro (4.5/4.6+)**, `omarchy-shell`, Python 3, and a user session. No root privileges required. This is a native bar widget and popup; it does not open a browser.
+## Stage 1: rename and migration
 
-## Install from GitHub after main is updated
+Rename the GitHub repository from `omarchy-plugins-skill-hub` to `omaskills-manager` in **Settings → General** after the release PR merges. The connected GitHub tools cannot rename a repository.
 
 ```bash
-omarchy plugin add https://github.com/BareBones-Projects/omarchy-plugins-skill-hub.git --enable
-bash ~/.config/omarchy/plugins/barebones.skill-hub/bin/install.sh
+omarchy plugin add https://github.com/BareBones-Projects/omaskills-manager.git --enable
+bash ~/.config/omarchy/plugins/barebones.omaskills-manager/bin/install.sh
 omarchy-shell shell rescanPlugins
 ```
 
-The marketplace clones the QML widget but **does not run the Python backend installer**. The second command installs the per-user backend and desktop launcher. The icon appears in the application launcher; clicking the `[ SKILLS ]` bar button summons the same native popup.
+The installer transfers the legacy SQLite database (using SQLite backup) and `provider.env`, `config.json`, `mcp.json` when new destinations are absent. It preserves the original data, disables the old service, retires the old launcher, and never deletes your agents' skills.
 
-## Verify on the actual desktop
+Once the new widget is validated, remove the old widget with `omarchy plugin remove barebones.skill-hub`. Do not rerun the old installer.
 
-```bash
-bash ~/.config/omarchy/plugins/barebones.skill-hub/bin/doctor.sh
-omarchy plugin validate ~/.config/omarchy/plugins/barebones.skill-hub
-qmllint -I "$OMARCHY_PATH/shell" ~/.config/omarchy/plugins/barebones.skill-hub/{BarWidget,Panel}.qml
-omarchy-shell shell summon barebones.skill-hub '{}'
-```
+## Stage 2: portable skills
 
-If the panel fails to render, inspect `qs log -p "$OMARCHY_PATH/shell" --tail 100`. Tests in GitHub Actions cannot exercise a running Wayland/Omarchy shell.
+The native UI includes SKILL.md validation and export to the editor. The local backend also supports `skill-import` with reviewed Markdown and an agent target; no automatic agent sync.
 
-## Reinstall after an earlier version
-
-Install via the commands above; v0.5.0 automatically disables and removes the old v0.2 systemd service. It preserves `~/.config/omarchy-skill-hub` and the skill database under `~/.local/share/omarchy-skill-hub/skills.sqlite3`.
-
-## Uninstall
+## Verify
 
 ```bash
-bash ~/.config/omarchy/plugins/barebones.skill-hub/bin/uninstall.sh
-omarchy plugin remove barebones.skill-hub
+omarchy plugin validate ~/.config/omarchy/plugins/barebones.omaskills-manager
+bash ~/.config/omarchy/plugins/barebones.omaskills-manager/bin/doctor.sh
+python -m unittest discover -s tests -v
 ```
 
-The application runtime, icon, and launcher are removed; your skill database and private provider credentials remain. Removing user records is a separate, irreversible action.
+To re-run safe migration from the repository checkout: `python -m app.migration`.
+
+## Browser
+
+Load unpacked the `extension/` directory and run `bash bin/register-browser.sh EXTENSION_ID`; reload the extension after native host registration.
+
+## Removal
+
+```bash
+bash ~/.config/omarchy/plugins/barebones.omaskills-manager/bin/uninstall.sh
+omarchy plugin remove barebones.omaskills-manager
+```
+
+User databases and credentials are preserved.

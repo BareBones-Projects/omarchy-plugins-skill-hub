@@ -1,41 +1,31 @@
 #!/usr/bin/env bash
-# BareBones Projects, Designed by: Justin Levesque-Welsch
-# Installs the backend without touching the Omarchy shell or bar configuration.
+# © 2026 BareBones Projects®. All rights reserved.
 set -euo pipefail
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-HOME_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
-HOME_DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
-DEST="$HOME_DATA/omarchy-skill-hub/runtime"
-BIN_DIR="$HOME/.local/bin"
-# v0.2 used a persistent service; v0.4 uses on-demand native CLI.
+CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
+DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
+DEST="$DATA/omaskills-manager/runtime"
+BIN="$HOME/.local/bin"
+(cd "$SRC" && /usr/bin/python -m app.migration)
 if command -v systemctl >/dev/null 2>&1; then
-  systemctl --user disable --now omarchy-skill-hub.service >/dev/null 2>&1 || true
+ systemctl --user disable --now omarchy-skill-hub.service >/dev/null 2>&1 || true
 fi
-rm -f "$HOME_CONFIG/systemd/user/omarchy-skill-hub.service"
-if command -v systemctl >/dev/null 2>&1; then
-  systemctl --user daemon-reload >/dev/null 2>&1 || true
-fi
-mkdir -p "$DEST" "$HOME_DATA/applications" "$BIN_DIR" "$HOME_CONFIG/omarchy-skill-hub"
-# Copy only our runtime assets; preserve the existing DB and config.
+rm -f "$CFG/systemd/user/omarchy-skill-hub.service"
+if command -v systemctl >/dev/null 2>&1; then systemctl --user daemon-reload >/dev/null 2>&1 || true; fi
+mkdir -p "$DEST" "$DATA/applications" "$DATA/icons/hicolor/scalable/apps" "$BIN" "$CFG/omaskills-manager"
 cp -R "$SRC/app" "$DEST/"
-install -m755 "$SRC/bin/omarchy-skill-hub" "$BIN_DIR/omarchy-skill-hub"
-install -m755 "$SRC/bin/omarchy-skill-hubctl" "$BIN_DIR/omarchy-skill-hubctl"
-install -m755 "$SRC/bin/omarchy-skill-browser-host" "$BIN_DIR/omarchy-skill-browser-host"
-mkdir -p "$HOME_DATA/icons/hicolor/scalable/apps"
-install -m644 "$SRC/assets/omarchy-skill-hub.svg" "$HOME_DATA/icons/hicolor/scalable/apps/omarchy-skill-hub.svg"
-cat > "$HOME_DATA/applications/omarchy-skill-hub.desktop" <<EOT
+for name in omaskills-manager omaskills-managerctl omaskills-browser-host; do install -m755 "$SRC/bin/$name" "$BIN/$name"; done
+install -m644 "$SRC/assets/omaskills-manager.svg" "$DATA/icons/hicolor/scalable/apps/omaskills-manager.svg"
+cat > "$DATA/applications/omaskills-manager.desktop" <<EOT
 [Desktop Entry]
 Type=Application
-Name=Omarchy Skill Hub
-Comment=Manage and assign local AI skills
-Exec=$BIN_DIR/omarchy-skill-hub
-Icon=omarchy-skill-hub
+Name=OmaSkills Manager
+Comment=Native skills, MCP and AI manager for Omarchy
+Exec=$BIN/omaskills-manager
+Icon=omaskills-manager
 Terminal=false
 Categories=Development;Utility;
-Actions=Open;
-[Desktop Action Open]
-Name=Open native Skill Hub
-Exec=$BIN_DIR/omarchy-skill-hub
 EOT
-printf '\nBackend installed at %s\nNative panel: omarchy-skill-hub\n' "$DEST"
-printf 'Omarchy Quattro widget: run omarchy plugin add <repository-url> --enable\n'
+rm -f "$BIN/omarchy-skill-hub" "$BIN/omarchy-skill-hubctl" "$BIN/omarchy-skill-browser-host" \
+ "$DATA/applications/omarchy-skill-hub.desktop" "$DATA/icons/hicolor/scalable/apps/omarchy-skill-hub.svg"
+printf 'OmaSkills Manager installed: %s\nLegacy data preserved, not deleted.\n' "$DEST"

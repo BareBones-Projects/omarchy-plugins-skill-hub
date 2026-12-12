@@ -6,4 +6,4 @@ if ! command -v omarchy-shell >/dev/null 2>&1; then
   echo 'Omarchy Quattro shell is required to open Skill Hub' >&2
   exit 1
 fi
-exec omarchy-shell shell summon barebones.skill-hub '{}'
+exec omarchy-shell shell summon barebones.omaskills-manager '{}'

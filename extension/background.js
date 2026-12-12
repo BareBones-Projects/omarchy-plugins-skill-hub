@@ -1,5 +1,5 @@
 /* BAREBONES PROJECTS® | Explicit user-triggered browser capture. */
-const HOST = 'com.barebones.skillhub';
+const HOST = 'com.barebones.omaskills';
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.create({id:'skillhub-selection',title:'Send selection to Skill Hub draft',contexts:['selection']});
   chrome.contextMenus.create({id:'skillhub-page',title:'Scan page into Skill Hub draft',contexts:['page']});

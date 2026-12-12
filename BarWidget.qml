@@ -5,7 +5,7 @@ import qs.Ui
 
 BarWidget {
     id: root
-    moduleName: "barebones.skill-hub"
+    moduleName: "barebones.omaskills-manager"
     readonly property bool opened: panelLoader.item ? panelLoader.item.opened === true : false
     readonly property bool popoutSwitchClosing: panelLoader.item ? panelLoader.item.popoutSwitchClosing === true : false
     function open() { if (panelLoader.item) panelLoader.item.open() }

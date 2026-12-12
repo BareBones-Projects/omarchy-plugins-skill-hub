@@ -3,7 +3,7 @@ import json, os, re, sys
 from pathlib import Path
 from . import core
 
-CONFIG = Path(os.getenv('XDG_CONFIG_HOME',Path.home()/'.config'))/'omarchy-skill-hub'
+CONFIG = Path(os.getenv('XDG_CONFIG_HOME',Path.home()/'.config'))/'omaskills-manager'
 CONFIG_FILE=CONFIG/'config.json'
 MCP_FILE=CONFIG/'mcp.json'
 VALID_THEME={'auto','dark','light'}
@@ -55,6 +55,18 @@ def main(argv):
  elif action=='skill-get':
   if len(args)!=1:raise ValueError('Expected skill id')
   result={'skill':core.get_skill(args[0])}
+ elif action=='skill-validate':
+  if len(args)!=1:raise ValueError('Expected skill id')
+  from .portability import export_skill
+  export_skill(args[0]);result={'valid':True}
+ elif action=='skill-export':
+  if len(args)!=1:raise ValueError('Expected skill id')
+  from .portability import export_skill
+  result=export_skill(args[0])
+ elif action=='skill-import':
+  if len(args)!=2:raise ValueError('Expected SKILL.md text and agent')
+  from .portability import import_skill
+  result=import_skill(args[0],args[1])
  elif action=='skill-save':
   if len(args)!=2:raise ValueError('Expected skill id and Markdown')
   core.save_skill_text(args[0],args[1]);result={'ok':True}

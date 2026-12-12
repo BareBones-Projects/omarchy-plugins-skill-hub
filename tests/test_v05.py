@@ -15,8 +15,8 @@ class UpgradeTests(unittest.TestCase):
  def test_folder_diagnosis_and_repair(self):
   info=json.loads(self.cli('paths').stdout);self.assertIn('config',info['paths']);self.assertIn('data',info['paths'])
   repaired=self.cli('folders-repair');self.assertEqual(repaired.returncode,0,repaired.stderr)
-  self.assertTrue((self.home/'config/omarchy-skill-hub').is_dir())
-  self.assertTrue((self.home/'data/omarchy-skill-hub').is_dir())
+  self.assertTrue((self.home/'config/omaskills-manager').is_dir())
+  self.assertTrue((self.home/'data/omaskills-manager').is_dir())
  def test_browser_message_capture_and_draft(self):
   msg={'action':'capture','title':'Example Page','url':'https://example.org/page','text':'A sample process with steps'}
   encoded=json.dumps(msg).encode();data=struct.pack('<I',len(encoded))+encoded
