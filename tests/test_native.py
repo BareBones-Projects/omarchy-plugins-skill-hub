@@ -44,6 +44,6 @@ class NativeCliTests(unittest.TestCase):
   self.assertIn('popup.loadedContent.contentHeightHint',panel)
   self.assertIn('stdinEnabled: true',panel)
   self.assertNotIn('cli.command = [bridge].concat(args)',panel)
-  installer=(ROOT/'bin/install.sh').read_text();self.assertIn('omarchy-skill-hub.desktop',installer)
+  installer=(ROOT/'bin/install.sh').read_text();self.assertIn('omaskills-manager.desktop',installer)
 
 if __name__=='__main__':unittest.main()

@@ -25,5 +25,5 @@ def receive(inp,out):
 if __name__=='__main__':
  try:receive(sys.stdin.buffer,sys.stdout.buffer)
  except Exception as e:
-  print('Skill Hub capture rejected:',str(e),file=sys.stderr)
+  print('OmaSkills Manager capture rejected:',str(e),file=sys.stderr)
   sys.exit(2)

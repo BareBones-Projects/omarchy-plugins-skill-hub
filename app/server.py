@@ -74,6 +74,6 @@ class Handler(SimpleHTTPRequestHandler):
  def log_message(self,fmt,*args):print(fmt%args,file=sys.stderr)
 
 def main():
- dbconnect().close();print(f'Omarchy Skill Hub on http://{HOST}:{PORT}',file=sys.stderr)
+ dbconnect().close();print(f'OmaSkills Manager on http://{HOST}:{PORT}',file=sys.stderr)
  ThreadingHTTPServer((HOST,PORT),Handler).serve_forever()
 if __name__=='__main__':main()

@@ -1,10 +1,10 @@
-"""Omarchy Skill Hub core. BareBones Projects, Designed by: Justin Levesque-Welsch."""
+"""OmaSkills Manager core. BareBones Projects, Designed by: Justin Levesque-Welsch."""
 import json, os, re, shutil, sqlite3, uuid
 from pathlib import Path
 from datetime import datetime, timezone
 
-APP_DIR = Path(os.getenv('XDG_DATA_HOME', Path.home()/'.local/share'))/'omarchy-skill-hub'
-CONFIG_DIR = Path(os.getenv('XDG_CONFIG_HOME', Path.home()/'.config'))/'omarchy-skill-hub'
+APP_DIR = Path(os.getenv('XDG_DATA_HOME', Path.home()/'.local/share'))/'omaskills-manager'
+CONFIG_DIR = Path(os.getenv('XDG_CONFIG_HOME', Path.home()/'.config'))/'omaskills-manager'
 DB = APP_DIR/'skills.sqlite3'
 KNOWN_AGENTS = {
  'Claude Code': Path.home()/'.claude/skills',
@@ -70,7 +70,9 @@ def sync(path=DB,confirm=False):
  for agent,folder in KNOWN_AGENTS.items():
   for skill in skills:
    target=folder/skill['slug']/'SKILL.md'
-   owned=target.parent/'.omarchy-skill-hub'
+   owned=target.parent/'.omaskills-manager'
+   legacy_owned=target.parent/'.omarchy-skill-hub'
+   if not owned.exists() and legacy_owned.exists():owned=legacy_owned
    assigned='All' in skill['agents'] or agent in skill['agents']
    desired=bool(skill['enabled']) and assigned
    if desired:
@@ -87,7 +89,7 @@ def sync(path=DB,confirm=False):
  live_ids={s['id'] for s in skills}
  for agent,folder in KNOWN_AGENTS.items():
   if not folder.exists():continue
-  for owned in folder.glob('*/.omarchy-skill-hub'):
+  for owned in list(folder.glob('*/.omaskills-manager')) + list(folder.glob('*/.omarchy-skill-hub')):
    try:
     stored=owned.read_text().strip()
     if stored in live_ids:continue

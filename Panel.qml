@@ -9,7 +9,7 @@ import qs.Ui
 
 Panel {
     id: root
-    moduleName: "barebones.skill-hub"
+    moduleName: "barebones.omaskills-manager"
     manageIpc: false
     property var anchorItem: null
     property var hostWidget: null
@@ -29,7 +29,7 @@ Panel {
     property bool busy: false
     property string lastAction: ""
     property string pendingPayload: ""
-    readonly property string bridge: Quickshell.env("HOME") + "/.local/bin/omarchy-skill-hubctl"
+    readonly property string bridge: Quickshell.env("HOME") + "/.local/bin/omaskills-managerctl"
     readonly property color ink: Commons.Color.foreground
     readonly property color paper: Commons.Color.background
 
@@ -52,7 +52,7 @@ Panel {
     function refresh() { request(["skills"]) }
     function handleResult(code) {
         busy = false
-        if (code !== 0) { feedback = (errors.text || "Command failed; run omarchy-skill-hubctl paths").slice(0, 350); return }
+        if (code !== 0) { feedback = (errors.text || "Command failed; run omaskills-managerctl paths").slice(0, 350); return }
         var data
         try { data = JSON.parse(collector.text || "{}") }
         catch (error) { feedback = "Invalid backend response"; return }
@@ -70,7 +70,13 @@ Panel {
             skillTitle.text = data.draft.title.slice(0, 64)
             skillContent.text = "# Source: " + data.draft.url + "\n\n" + data.draft.body
         }
+        if (data.valid !== undefined) feedback = data.valid ? "SKILL.md valid" : "Invalid Markdown"
         if (data.markdown !== undefined) {
+            if (lastAction === "skill-export") {
+                skillContent.text = data.markdown
+                feedback = "Export loaded into Markdown editor"
+            }
+
             editingSkillId = ""
             skillContent.text = String(data.markdown)
         }
@@ -125,7 +131,7 @@ Panel {
                 width: parent.width
                 spacing: 11
                 Text {
-                    text: "// OMARCHY SKILL HUB"
+                    text: "// OMASKILLS MANAGER"
                     color: root.ink
                     textFormat: Text.PlainText
                     font.family: "monospace"
@@ -217,6 +223,10 @@ Panel {
                                 Button { text: "NEW"; onClicked: { root.editingSkillId = ""; skillTitle.text = ""; skillContent.text = "" } }
                                 Button { text: "SYNC TO AGENTS"; onClicked: root.request(["sync", "--confirm"]) }
                             }
+                            Row { spacing: 8
+                                Button { text: "VALIDATE .MD"; enabled: root.editingSkillId.length > 0 && !root.busy; onClicked: root.request(["skill-validate", root.editingSkillId]) }
+                                Button { text: "EXPORT .MD"; enabled: root.editingSkillId.length > 0 && !root.busy; onClicked: root.request(["skill-export", root.editingSkillId]) }
+                            }
                         }
                         Column {
                             width: parent.width; spacing: 7; visible: root.section === "skills"
@@ -274,7 +284,7 @@ Panel {
                             Button { text: "SCAN FOLDERS"; onClicked: root.request(["paths"]) }
                             Button { text: "REPAIR APP FOLDERS"; onClicked: root.request(["folders-repair"]) }
                             Text { width: parent.width; text: "Repair creates only Skill Hub folders. Agent folders are never modified by repair."; color: root.ink; font.pixelSize: 10; wrapMode: Text.WordWrap }
-                            Text { width: parent.width; text: "Settings: ~/.config/omarchy-skill-hub/config.json\nMCP: ~/.config/omarchy-skill-hub/mcp.json\nAPI keys: provider.env (mode 600)"; color: root.ink; font.pixelSize: 10; wrapMode: Text.WrapAnywhere }
+                            Text { width: parent.width; text: "Settings: ~/.config/omaskills-manager/config.json\nMCP: ~/.config/omaskills-manager/mcp.json\nAPI keys: provider.env (mode 600)"; color: root.ink; font.pixelSize: 10; wrapMode: Text.WrapAnywhere }
                         }
                     }
                 }
