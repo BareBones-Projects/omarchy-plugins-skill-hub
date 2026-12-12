@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# BareBones Projects | CULTURE BY CONCEPT
-# Designed by: Justin Levesque-Welsch
-# SPDX-FileCopyrightText: 2026 BareBones Projects
-# SPDX-License-Identifier: MIT
 # BareBones Projects, Designed by: Justin Levesque-Welsch
 set -euo pipefail
 HOME_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
@@ -14,6 +10,7 @@ rm -f "$HOME_CONFIG/systemd/user/omarchy-skill-hub.service" \
   "$HOME_DATA/applications/omarchy-skill-hub.desktop" \
   "$HOME/.local/bin/omarchy-skill-hub" \
   "$HOME/.local/bin/omarchy-skill-hubctl" \
+  "$HOME/.local/bin/omarchy-skill-browser-host" \
   "$HOME_DATA/icons/hicolor/scalable/apps/omarchy-skill-hub.svg"
 rm -rf "$HOME_DATA/omarchy-skill-hub/runtime"
 if command -v systemctl >/dev/null 2>&1; then

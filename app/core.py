@@ -1,7 +1,3 @@
-# BareBones Projects | CULTURE BY CONCEPT
-# Designed by: Justin Levesque-Welsch
-# SPDX-FileCopyrightText: 2026 BareBones Projects
-# SPDX-License-Identifier: MIT
 """Omarchy Skill Hub core. BareBones Projects, Designed by: Justin Levesque-Welsch."""
 import json, os, re, shutil, sqlite3, uuid
 from pathlib import Path
@@ -110,3 +106,38 @@ def get_setting(key, default='', path=DB):
 def set_setting(key,value,path=DB):
  if key not in ('provider','model','endpoint'):raise ValueError('Unknown setting')
  with dbconnect(path) as c:c.execute('INSERT INTO settings VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',(key,str(value)))
+
+
+def get_skill(skill_id,path=DB):
+ with dbconnect(path) as c:
+  row=c.execute('SELECT * FROM skills WHERE id=?',(skill_id,)).fetchone()
+  if row is None:raise KeyError('Skill not found')
+  return dict(row)|{'agents':[r[0] for r in c.execute('SELECT agent FROM assignments WHERE skill_id=?',(skill_id,))]}
+
+def save_skill_text(skill_id,text,path=DB):
+ if not isinstance(text,str) or not text.strip() or len(text)>200000:raise ValueError('Markdown must contain 1-200000 characters')
+ with dbconnect(path) as c:
+  if not c.execute('SELECT 1 FROM skills WHERE id=?',(skill_id,)).fetchone():raise KeyError('Skill not found')
+  c.execute('UPDATE skills SET content=? WHERE id=?',(text,skill_id))
+
+def add_capture(title,url,text,path=DB):
+ if not isinstance(text,str) or not text.strip() or len(text)>50000:raise ValueError('Page text must contain 1-50000 characters')
+ import uuid
+ from datetime import datetime,timezone
+ capture_id=str(uuid.uuid4())
+ with dbconnect(path) as c:
+  c.execute('CREATE TABLE IF NOT EXISTS captures (id TEXT PRIMARY KEY,title TEXT NOT NULL,url TEXT NOT NULL,body TEXT NOT NULL,created TEXT NOT NULL)')
+  c.execute('INSERT INTO captures VALUES (?,?,?,?,?)',(capture_id,title,url,text,datetime.now(timezone.utc).isoformat()))
+ return capture_id
+
+def captured_pages(path=DB):
+ with dbconnect(path) as c:
+  c.execute('CREATE TABLE IF NOT EXISTS captures (id TEXT PRIMARY KEY,title TEXT NOT NULL,url TEXT NOT NULL,body TEXT NOT NULL,created TEXT NOT NULL)')
+  return [dict(r) for r in c.execute('SELECT id,title,url,created FROM captures ORDER BY created DESC LIMIT 100')]
+
+def captured_page(capture_id,path=DB):
+ with dbconnect(path) as c:
+  c.execute('CREATE TABLE IF NOT EXISTS captures (id TEXT PRIMARY KEY,title TEXT NOT NULL,url TEXT NOT NULL,body TEXT NOT NULL,created TEXT NOT NULL)')
+  r=c.execute('SELECT * FROM captures WHERE id=?',(capture_id,)).fetchone()
+  if r is None:raise KeyError('Capture not found')
+  return dict(r)
