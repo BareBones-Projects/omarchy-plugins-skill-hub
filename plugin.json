@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "omaskills-manager",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Native Omarchy skills, MCP, Markdown, browser capture and migration.",
   "author": {
     "name": "BareBones Projects, Designed by: Justin Levesque-Welsch"

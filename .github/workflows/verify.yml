@@ -16,7 +16,8 @@ jobs:
         with:
           python-version: '3.12'
       - name: Run tests, syntax checks, and reproducible archive build
-        run: bash scripts/build-release.sh
+        run: python scripts/refresh-directory-docs.py --check
+          bash scripts/build-release.sh
       - name: Upload tested release archive
         uses: actions/upload-artifact@v4
         with:

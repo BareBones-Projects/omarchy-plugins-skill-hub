@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "barebones.omaskills-manager",
   "name": "OmaSkills Manager",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "author": "BareBones Projects / Justin Levesque-Welsch",
   "description": "Native Omarchy skills manager with safe migration and SKILL.md portability.",
   "kinds": [

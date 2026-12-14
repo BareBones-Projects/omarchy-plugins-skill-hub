@@ -51,7 +51,14 @@ def main(argv):
    raise ValueError('Invalid RPC arguments')
   if len(json.dumps(params))>210000:raise ValueError('RPC request too large')
   return main(params)
- if action=='skills': result={'skills':[{k:s[k] for k in ('id','title','slug','enabled','agents')} for s in core.list_skills()]}
+ if action=='catalog':
+  from . import skill_catalog
+  result={'skills':skill_catalog.list_entries(Path(__file__).resolve().parents[1]/'catalog')}
+ elif action=='catalog-import':
+  if len(args)!=2:raise ValueError('Expected catalog slug and agent')
+  from . import skill_catalog
+  result=skill_catalog.import_entry(args[0],Path(__file__).resolve().parents[1]/'catalog',agent=args[1])
+ elif action=='skills': result={'skills':[{k:s[k] for k in ('id','title','slug','enabled','agents')} for s in core.list_skills()]}
  elif action=='skill-get':
   if len(args)!=1:raise ValueError('Expected skill id')
   result={'skill':core.get_skill(args[0])}

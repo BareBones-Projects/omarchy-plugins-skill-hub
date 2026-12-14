@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "skills": [
+    {
+      "category": "security-coding",
+      "slug": "secure-code-review",
+      "title": "Secure Code Review",
+      "path": "skills/secure-code-review/SKILL.md",
+      "installed": false
+    },
+    {
+      "category": "sql",
+      "slug": "sqlite-safety",
+      "title": "SQLite Safety and Migration",
+      "path": "skills/sqlite-safety/SKILL.md",
+      "installed": false
+    },
+    {
+      "category": "server-security",
+      "slug": "linux-service-hardening",
+      "title": "Linux Server Security Engineering",
+      "path": "skills/linux-service-hardening/SKILL.md",
+      "installed": false
+    },
+    {
+      "category": "game-development",
+      "slug": "game-systems-engineering",
+      "title": "Game Systems Engineering",
+      "path": "skills/game-systems-engineering/SKILL.md",
+      "installed": false
+    },
+    {
+      "category": "game-development",
+      "slug": "gameplay-ai",
+      "title": "Gameplay AI and Patrol Design",
+      "path": "skills/gameplay-ai/SKILL.md",
+      "installed": false
+    },
+    {
+      "category": "game-development",
+      "slug": "3d-production",
+      "title": "Blender and 3D Asset Production",
+      "path": "skills/3d-production/SKILL.md",
+      "installed": false
+    },
+    {
+      "category": "figma",
+      "slug": "figma-handoff",
+      "title": "Figma Design Handoff",
+      "path": "skills/figma-handoff/SKILL.md",
+      "installed": false
+    },
+    {
+      "category": "master-coder",
+      "slug": "production-code-review",
+      "title": "Production Code Review",
+      "path": "skills/production-code-review/SKILL.md",
+      "installed": false
+    },
+    {
+      "category": "alt",
+      "slug": "alt-world-systems",
+      "title": "ALT Multiverse World Systems",
+      "path": "skills/alt-world-systems/SKILL.md",
+      "installed": false
+    },
+    {
+      "category": "barebones",
+      "slug": "barebones-brand-standards",
+      "title": "BareBones Brand Standards",
+      "path": "skills/barebones-brand-standards/SKILL.md",
+      "installed": false
+    },
+    {
+      "category": "justinbones",
+      "slug": "creator-workflows",
+      "title": "JustinBones Creator Workflows",
+      "path": "skills/creator-workflows/SKILL.md",
+      "installed": false
+    },
+    {
+      "category": "unreal-engine",
+      "slug": "ue58-editor-tools",
+      "title": "Unreal Engine Editor Tools",
+      "path": "skills/ue58-editor-tools/SKILL.md",
+      "installed": false
+    },
+    {
+      "category": "api",
+      "slug": "api-contract-security",
+      "title": "API Contract Security",
+      "path": "skills/api-contract-security/SKILL.md",
+      "installed": false
+    },
+    {
+      "category": "obsidian",
+      "slug": "obsidian-knowledge-ops",
+      "title": "Obsidian Knowledge Operations",
+      "path": "skills/obsidian-knowledge-ops/SKILL.md",
+      "installed": false
+    }
+  ],
+  "copyright": "© 2026 BareBones Projects. All rights reserved. Client logos, brand marks, and featured project deliverables remain the property of their respective owners."
+}
