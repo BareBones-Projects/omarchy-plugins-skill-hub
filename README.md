@@ -3,7 +3,7 @@
 **BAREBONES PROJECTS®**  
 `CULTURE BY CONCEPT`
 
-![OmaSkills Manager documentation banner](assets/omaskills-manager-title.svg)
+![OmaSkills Manager documentation banner](assets/omaskills-manager-title.png)
 
 
 © 2026 BareBones Projects. All rights reserved. Client logos, brand marks, and featured project deliverables remain the property of their respective owners.
